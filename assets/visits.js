@@ -1,7 +1,10 @@
 /* PROWESSZ CONSULTING — page-view counts (Nov 2026), shown in the acktvt Console under Website visitors.
    What is sent: the site, which page, where the visitor came from (search engine, LinkedIn, ...), device type
-   (mobile / tablet / laptop-desktop) and whether this browser was already counted today. No address, name,
-   cookie ID or fingerprint is sent or stored. The "counted today" note stays in this browser (localStorage).
+   (mobile / tablet / laptop-desktop) and whether this browser was already counted today. No name, cookie ID or
+   fingerprint is sent or stored. The "counted today" note stays in this browser (localStorage).
+   Dec 2026 (approximate city): the count goes first to Prowessz's own server (demo.acktvt.com), which looks up the
+   city from the network address, drops the address and passes the count on. If that server doesn't answer within
+   5 seconds, the count is recorded directly, without a city.
    Private badge: opening prowessz.com/?pz-badge=<key> once (link made in the console) shows a small count on the
    home page in that browser only; ?pz-badge=off removes it. */
 (function () {
@@ -50,7 +53,18 @@
     return fetch(window.PZ_API.url + fn, { method: 'POST', keepalive: true, headers: { apikey: window.PZ_API.key, Authorization: 'Bearer ' + window.PZ_API.key, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
   };
   load(function () {
-    var counted = (badgeKey || bot) ? Promise.resolve() : call('public_web_visit', { p: { site: 'prowessz.com', page: page, source: src, device: device, unique: unique } }).catch(function () {});
+    var view = { site: 'prowessz.com', page: page, source: src, device: device, unique: unique };
+    var direct = function () { return call('public_web_visit', { p: view }).catch(function () {}); };
+    // Dec 2026: through Prowessz's own server for the approximate city; text/plain so the browser sends it straight away
+    var viaCity = function () {
+      if (!window.fetch || !window.AbortController) return direct();
+      var ctl = new AbortController(); var t = setTimeout(function () { ctl.abort(); }, 5000);
+      return fetch('https://demo.acktvt.com/api/demo/site-visit', { method: 'POST', keepalive: true, credentials: 'omit', signal: ctl.signal,
+        headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(view) })
+        .then(function (r) { clearTimeout(t); if (r.status !== 204) return direct(); })
+        .catch(function () { clearTimeout(t); return direct(); });
+    };
+    var counted = (badgeKey || bot) ? Promise.resolve() : viaCity();
     // your own visits (browsers with the badge) are not counted, so the numbers show your visitors, not you
     if (!badgeKey || raw !== 'home') return;
     counted.then(function () { return call('public_web_visit_badge', { p_key: badgeKey }); })
