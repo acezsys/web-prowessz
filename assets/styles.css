@@ -342,6 +342,8 @@ a.pillar-card:hover p,a.pillar-card:hover .go,a.pillar-card:hover .num{color:inh
 .nl-form label{display:grid;gap:5px;font-size:.84rem;font-weight:700}
 .nl-form input[type=text],.nl-form input[type=email]{font:inherit;font-weight:400;padding:11px 13px;border:1px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink)}
 .nl-form .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.nl-form .opt{font-weight:400;opacity:.7}
+.nl-form input::placeholder{font-style:italic}
 .nl-form .consent{display:flex;gap:10px;align-items:flex-start;font-weight:400;font-size:.84rem;color:var(--mut);line-height:1.5}
 .nl-form .consent input{margin-top:3px;flex:none;width:16px;height:16px}
 .nl-form .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}

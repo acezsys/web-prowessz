@@ -1,5 +1,5 @@
 /* PROWESSZ CONSULTING — Prowzspective sign-up, confirm and unsubscribe (Nov 2026).
-   Sign-up: name and company optional, e-mail and the consent tick required; a confirmation e-mail is sent and
+   Sign-up: name and company optional (the empty boxes show a random example name and company), e-mail and the consent tick required; a confirmation e-mail is sent and
    nothing else arrives until the link in it is pressed (double opt-in). Unsubscribe asks before acting, because
    mail programs open links on their own to check them. */
 (function () {
@@ -12,6 +12,19 @@
     return fetch(window.PZ_API.url + fn, { method: 'POST', headers: { apikey: window.PZ_API.key, Authorization: 'Bearer ' + window.PZ_API.key, 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw new Error(j.message || 'Something went wrong. Please try again.'); return j; }); });
   };
+  // ---------- example name and company in the empty boxes (Dec 2026): a different pair each time the page opens.
+  // Names and companies are picked separately, so the pairs vary. The companies are made-up examples.
+  var NAMES = ['Priya', 'Sharon', 'Ananya', 'Kim', 'Saloni', 'Meera', 'Arjun', 'Kabir', 'Vikram', 'Rohan'];
+  var COMPANIES = ['Kestrel Precision Pvt. Ltd.', 'Banyan Agro Exports', 'Indus Valve Works', 'Saffron Weaves', 'Northstar Auto Components',
+    'Meridian Pharma Packaging', 'Coastline Logistics', 'Aravalli Polymers', 'Lotus Fabrication Works', 'Monsoon Foods & Beverages'];
+  var pick = function (a) { return a[Math.floor(Math.random() * a.length)]; };
+  var exName = pick(NAMES), exCompany = pick(COMPANIES);
+  document.querySelectorAll('form.nl-form').forEach(function (f) {
+    var n = f.querySelector('input[name=name]'), c = f.querySelector('input[name=company]');
+    if (n) n.placeholder = 'I\u2019m ' + exName + '\u2026';
+    if (c) c.placeholder = exCompany;
+  });
+
   // ---------- sign-up forms (home page and /prowzspective/)
   document.querySelectorAll('form.nl-form').forEach(function (f) {
     var t0 = Date.now();
